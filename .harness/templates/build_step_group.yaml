@@ -1,0 +1,36 @@
+version: 1
+template:
+  id: build_step_group
+  name: Build Step Group Template
+  description: Lint, scan for secrets, build and test the application.
+  group:
+    steps:
+      - name: Linting
+        run:
+          container:
+            image: maven:3.9-eclipse-temurin-17
+          shell: sh
+          script: |-
+            mvn -B checkstyle:check
+      - name: Secrets Scan
+        run:
+          container:
+            image: zricethezav/gitleaks:latest
+            entrypoint: [""]
+          shell: sh
+          script: |-
+            gitleaks detect --source . --no-git --verbose
+      - name: Build
+        run:
+          container:
+            image: maven:3.9-eclipse-temurin-17
+          shell: sh
+          script: |-
+            mvn -B clean package -DskipTests
+      - name: Test
+        run:
+          container:
+            image: maven:3.9-eclipse-temurin-17
+          shell: sh
+          script: |-
+            mvn -B test
