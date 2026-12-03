@@ -2,7 +2,7 @@ version: 1
 template:
   id: publish_step_group
   name: Publish Step Group Template
-  description: Generate an SBOM and publish build metadata.
+  description: Generate an SBOM, push the image and publish build metadata.
   group:
     steps:
       - name: Generate SBOM
@@ -13,6 +13,14 @@ template:
           shell: sh
           script: |-
             syft dir:. -o cyclonedx-json=sbom.cdx.json
+      - name: Push Image
+        run:
+          container:
+            image: alpine:3.20
+          shell: sh
+          script: |-
+            # Placeholder: replace this step with a JFrog Artifactory image push once the connector, host and repository are available.
+            echo "Push Image placeholder - no image pushed"
       - name: Publish Metadata
         run:
           container:
