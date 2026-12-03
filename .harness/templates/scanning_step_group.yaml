@@ -1,0 +1,22 @@
+version: 1
+template:
+  id: scanning_step_group
+  name: Scanning Step Group Template
+  description: Run SCA and SAST scans on the application.
+  group:
+    steps:
+      - name: SCA Scan
+        run:
+          container:
+            image: aquasec/trivy:latest
+            entrypoint: [""]
+          shell: sh
+          script: |-
+            trivy fs --scanners vuln --severity HIGH,CRITICAL --exit-code 0 .
+      - name: SAST Scan
+        run:
+          container:
+            image: semgrep/semgrep:latest
+          shell: sh
+          script: |-
+            semgrep scan --config auto --error .
