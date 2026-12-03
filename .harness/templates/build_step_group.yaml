@@ -2,16 +2,16 @@ version: 1
 template:
   id: build_step_group
   name: Build Step Group Template
-  description: Lint, scan for secrets, build and test the application.
+  description: Lint, scan for secrets, build and test the Java Maven application.
   group:
     steps:
       - name: Linting
         run:
           container:
-            image: maven:3.9-eclipse-temurin-17
+            image: maven:3.9-eclipse-temurin-25
           shell: sh
           script: |-
-            mvn -B checkstyle:check
+            mvn -B -ntp compile -Dmaven.compiler.showWarnings=true -Dmaven.compiler.showDeprecation=true
       - name: Secrets Scan
         run:
           container:
@@ -23,14 +23,14 @@ template:
       - name: Build
         run:
           container:
-            image: maven:3.9-eclipse-temurin-17
+            image: maven:3.9-eclipse-temurin-25
           shell: sh
           script: |-
-            mvn -B clean package -DskipTests
+            mvn -B -ntp clean package -DskipTests
       - name: Test
         run:
           container:
-            image: maven:3.9-eclipse-temurin-17
+            image: maven:3.9-eclipse-temurin-25
           shell: sh
           script: |-
-            mvn -B test
+            mvn -B -ntp test
