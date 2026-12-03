@@ -1,0 +1,30 @@
+version: 1
+template:
+  id: publish_step_group
+  name: Publish Step Group Template
+  description: Generate an SBOM and publish build metadata.
+  group:
+    steps:
+      - name: Generate SBOM
+        run:
+          container:
+            image: anchore/syft:latest
+            entrypoint: [""]
+          shell: sh
+          script: |-
+            syft dir:. -o cyclonedx-json=sbom.cdx.json
+      - name: Publish Metadata
+        run:
+          container:
+            image: alpine:3.20
+          shell: sh
+          script: |-
+            cat > build-metadata.json <<EOF
+            {
+              "pipeline": "<+pipeline.name>",
+              "executionId": "<+pipeline.executionId>",
+              "sequenceId": "<+pipeline.sequenceId>",
+              "sbom": "sbom.cdx.json"
+            }
+            EOF
+            cat build-metadata.json
